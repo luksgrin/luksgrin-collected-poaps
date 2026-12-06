@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>luksgrin.eth · POAP collection</title>
+  <meta name="description" content="A personal archive of the POAPs held by luksgrin.eth: badges from Ethereum events, hackathons and meetups.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f4f2ff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14122a" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%238076f4'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip" href="#grid">Skip to the collection</a>
+
+  <header class="hero">
+    <div class="wrap">
+      <p class="eyebrow">POAP collection</p>
+      <h1 id="ens">luksgrin.eth</h1>
+      <p class="addr">
+        <code id="addr" title="Ethereum address"></code>
+        <button id="copy-addr" class="chip chip--ghost" type="button" aria-label="Copy address">Copy</button>
+      </p>
+      <p class="snapshot" id="snapshot"></p>
+
+      <dl class="stats" id="stats" aria-label="Collection statistics"></dl>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="toolbar" aria-label="Search and filters">
+      <label class="search">
+        <span class="sr">Search POAPs</span>
+        <input id="q" type="search" placeholder="Search by title, place or description" autocomplete="off" enterkeyhint="search">
+      </label>
+
+      <div class="years" id="years" role="group" aria-label="Filter by year"></div>
+
+      <div class="row">
+        <label class="select">
+          <span class="sr">Network</span>
+          <select id="chain" aria-label="Filter by network"></select>
+        </label>
+        <label class="select">
+          <span class="sr">Sort</span>
+          <select id="sort" aria-label="Sort order">
+            <option value="minted-desc">Recently minted</option>
+            <option value="minted-asc">First minted</option>
+            <option value="event-desc">Event date, newest</option>
+            <option value="event-asc">Event date, oldest</option>
+            <option value="title">Title A–Z</option>
+          </select>
+        </label>
+        <div class="seg" role="group" aria-label="Layout">
+          <button type="button" id="v-grid" class="seg__btn is-on" aria-pressed="true">Grid</button>
+          <button type="button" id="v-list" class="seg__btn" aria-pressed="false">List</button>
+        </div>
+      </div>
+
+      <label class="toggle" id="hidden-wrap" hidden>
+        <input type="checkbox" id="show-hidden">
+        <span>Show POAPs I hid (<b id="hidden-n">0</b>)</span>
+      </label>
+    </section>
+
+    <p class="count" id="count" aria-live="polite"></p>
+    <div id="grid" class="grid" tabindex="-1"></div>
+    <p class="empty" id="empty" hidden>No POAPs match these filters.</p>
+    <div class="more"><button id="more" class="btn" type="button" hidden>Show more</button></div>
+    <noscript><p class="empty">This page needs JavaScript to show the collection.</p></noscript>
+    <p class="empty" id="error" hidden></p>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p id="sources"></p>
+      <p>This is a snapshot, not a live wallet view: POAPs minted or moved after the snapshot dates are not shown.
+         Artwork and descriptions belong to their original creators and event organisers.</p>
+    </div>
+  </footer>
+
+  <dialog id="sheet" aria-labelledby="s-title">
+    <article class="sheet">
+      <header class="sheet__bar">
+        <button type="button" class="icon" id="s-prev" aria-label="Previous POAP">‹</button>
+        <span class="sheet__grab" aria-hidden="true"></span>
+        <button type="button" class="icon" id="s-next" aria-label="Next POAP">›</button>
+        <button type="button" class="icon icon--close" id="s-close" aria-label="Close">✕</button>
+      </header>
+      <div class="sheet__body">
+        <div class="sheet__art" id="s-art"></div>
+        <h2 id="s-title"></h2>
+        <p class="tags" id="s-tags"></p>
+        <p class="desc" id="s-desc"></p>
+        <dl class="facts" id="s-facts"></dl>
+        <p class="links" id="s-links"></p>
+      </div>
+    </article>
+  </dialog>
+
+  <script src="js/app.js" defer></script>
+</body>
+</html>
