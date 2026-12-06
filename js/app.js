@@ -13,7 +13,7 @@
   const ART_RE = /^art\/\d+\.(webp|gif|png|jpg)$/;
 
   const $ = (id) => document.getElementById(id);
-  const state = { q: '', year: 'all', chain: 'all', sort: 'minted-desc', view: 'grid', hidden: false };
+  const state = { q: '', year: 'all', chain: 'all', sort: 'minted-desc', view: 'grid' };
   let DATA = null, ALL = [], LIST = [], shown = PAGE, lastGroup = null, openIndex = -1;
 
   // ---------- helpers ----------
@@ -115,8 +115,6 @@
       ' (descriptions and supply for public drops).');
 
     buildYearChips(); buildChainSelect();
-    const nHidden = ALL.filter((p) => p.is_hidden).length;
-    if (nHidden) { $('hidden-wrap').hidden = false; $('hidden-n').textContent = nHidden; }
     bind();
     apply();
     openFromHash();
@@ -148,7 +146,6 @@
   function apply() {
     const q = state.q.trim().toLowerCase();
     LIST = ALL.filter((p) =>
-      (state.hidden || !p.is_hidden) &&
       (state.year === 'all' || String(p._year) === state.year) &&
       (state.chain === 'all' || p.network === state.chain) &&
       (!q || q.split(/\s+/).every((t) => p._hay.includes(t)))
@@ -157,7 +154,7 @@
     $('grid').replaceChildren();
     $('grid').classList.toggle('is-list', state.view === 'list');
     appendCards();
-    const total = ALL.filter((p) => state.hidden || !p.is_hidden).length;
+    const total = ALL.length;
     $('count').textContent = LIST.length === total ? `${num(LIST.length)} POAPs` : `${num(LIST.length)} of ${num(total)} POAPs`;
     $('empty').hidden = LIST.length > 0;
   }
@@ -211,7 +208,6 @@
     $('q').addEventListener('input', (e) => { clearTimeout(t); t = setTimeout(() => { state.q = e.target.value; apply(); }, 120); });
     $('chain').addEventListener('change', (e) => { state.chain = e.target.value; apply(); });
     $('sort').addEventListener('change', (e) => { state.sort = e.target.value; apply(); });
-    $('show-hidden').addEventListener('change', (e) => { state.hidden = e.target.checked; apply(); });
     for (const [id, v] of [['v-grid', 'grid'], ['v-list', 'list']]) {
       $(id).addEventListener('click', () => {
         state.view = v;
@@ -247,7 +243,12 @@
     const m = /^#poap-(\d+)$/.exec(location.hash);
     if (!m) return;
     let i = LIST.findIndex((p) => p.poap_id === Number(m[1]));
-    if (i < 0) { const p = ALL.find((x) => x.poap_id === Number(m[1])); if (!p) return; state.hidden = true; $('show-hidden').checked = true; apply(); i = LIST.findIndex((x) => x.poap_id === p.poap_id); }
+    if (i < 0) {  // filtered out by the current search/filters: clear them and look again
+      if (!ALL.some((x) => x.poap_id === Number(m[1]))) return;
+      state.q = ''; state.year = 'all'; state.chain = 'all'; $('q').value = ''; $('chain').value = 'all'; buildYearChips();
+      apply(); i = LIST.findIndex((p) => p.poap_id === Number(m[1]));
+      if (i < 0) return;
+    }
     if (i >= shown) { shown = i + 1; appendCards(); }
     openSheet(i, true);
   }
@@ -262,7 +263,6 @@
     $('s-title').textContent = d.title || 'Untitled POAP';
     const tags = [];
     if (p.is_private) tags.push(h('span', { class: 'tag tag--private', text: 'Private drop' }));
-    if (p.is_hidden) tags.push(h('span', { class: 'tag', text: 'Hidden by owner' }));
     if (d.is_virtual === 1) tags.push(h('span', { class: 'tag', text: 'Virtual' }));
     tags.push(h('span', { class: 'tag', text: netName(p.network) }));
     $('s-tags').replaceChildren(...tags);
