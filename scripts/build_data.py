@@ -1,80 +1,63 @@
 #!/usr/bin/env python3
-"""Build data/poaps.json and art/<drop_id>.webp for one wallet.
+"""Build data/poaps.json (and any missing art/<drop_id>.<ext>) for one wallet.
 
-Sources (all public snapshots, none of them live wallet data):
+Primary source: the POAPin holdings export page, which holds the COMPLETE metadata of every POAP an address
+holds, including POAPs from private drops (description, place, dates, supply, reservations, ...):
 
-  1. POAPin export  (required, --export)
-     JSON exported from https://poap.in/address/<address> ("Download JSON").
-     Lists every token held, INCLUDING POAPs from private drops, with basic
-     metadata and an artwork URL.
-  2. POAP Archive   (https://poaparchive.com/, optional but recommended)
-     A ~15 GB ZIP with a SQLite database and one WebP per public drop. This
-     script never downloads the whole ZIP: it reads the index and the single
-     entries it needs with HTTP range requests (~0.6 GB for the database, then
-     a few MB per badge). It adds description, supply and other fields for the
-     public drops. The archive does not contain private drops at all.
+    https://poap.in/api/owners/<address>/export/holdings?limit=480        (paginated with nextCursor)
+
+Optional extra source: a local copy of the POAP Archive SQLite (https://poaparchive.com/, `poap.sqlite`),
+used only to add "mint number" and "distinct holders" for public drops. It does not contain private drops.
 
 Usage:
-    python3 scripts/build_data.py --export path/to/poapin-export.json
-    python3 scripts/build_data.py --export export.json --db path/to/poap.sqlite
+    python3 scripts/build_data.py --fetch                              # download the holdings page, then build
+    python3 scripts/build_data.py --holdings data/sources/poapin-holdings.json
+    python3 scripts/build_data.py --holdings ... --db /path/to/poap.sqlite
 
-Only the Python standard library is used.
+Only the Python standard library is used (plus `cwebp` if installed, to shrink big PNG artwork).
 """
-import argparse, io, json, os, shutil, sqlite3, subprocess, sys, tempfile, time, urllib.request, zipfile
+import argparse, json, os, re, shutil, sqlite3, subprocess, sys, time, urllib.parse, urllib.request
 from datetime import datetime, timezone
 
-ZIP_URL = "https://downloads.poaparchive.com/archive.zip"
+HOLDINGS_URL = "https://poap.in/api/owners/{address}/export/holdings?{query}"
 UA = {"User-Agent": "personal-poap-collection-builder/1.0 (builds my own POAP collection page)"}
 ART_HOST = "https://media.poap.in/"
 MAX_ART_BYTES = 20 * 1024 * 1024
-ARCHIVE_FIELDS = ["fancy_id", "description", "year", "is_virtual", "platform", "channel",
-                  "location_type", "timezone", "created_at"]
+ADDRESS = "0x64DEfa36Cd321A44ADDDad64414A9060D1D98599"  # luksgrin.eth
 
 
-class HTTPRangeFile(io.RawIOBase):
-    """Seekable read-only file backed by HTTP range requests (so zipfile can use it)."""
+def get_json(url):
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=90) as r:
+                return json.loads(r.read())
+        except Exception:
+            if attempt == 3:
+                raise
+            time.sleep(2 * (attempt + 1))
 
-    def __init__(self, url, block=512 * 1024):
-        self.url, self.block = url, block
-        with urllib.request.urlopen(urllib.request.Request(url, method="HEAD", headers=UA), timeout=60) as r:
-            self.size = int(r.headers["Content-Length"])
-        self.pos, self._buf_start, self._buf, self.bytes_fetched = 0, 0, b"", 0
 
-    def seekable(self): return True
-    def readable(self): return True
-    def tell(self): return self.pos
-
-    def seek(self, off, whence=0):
-        self.pos = off if whence == 0 else self.pos + off if whence == 1 else self.size + off
-        return self.pos
-
-    def _fetch(self, start, end):
-        end = min(end, self.size - 1)
-        for attempt in range(5):
-            try:
-                req = urllib.request.Request(self.url, headers={**UA, "Range": f"bytes={start}-{end}"})
-                with urllib.request.urlopen(req, timeout=120) as r:
-                    data = r.read()
-                self.bytes_fetched += len(data)
-                return data
-            except Exception:
-                if attempt == 4:
-                    raise
-                time.sleep(2 * (attempt + 1))
-
-    def readinto(self, b):
-        n = len(b)
-        if self.pos >= self.size:
-            return 0
-        lo, hi = self._buf_start, self._buf_start + len(self._buf)
-        if not (lo <= self.pos and self.pos + n <= hi):
-            self._buf = self._fetch(self.pos, self.pos + max(n, self.block) - 1)
-            self._buf_start = self.pos
-        off = self.pos - self._buf_start
-        chunk = self._buf[off:off + n]
-        b[:len(chunk)] = chunk
-        self.pos += len(chunk)
-        return len(chunk)
+def fetch_holdings(address):
+    """Download every page of the holdings export and merge them into one document."""
+    merged, cursor = None, None
+    while True:
+        q = {"limit": "480"}
+        if cursor:
+            q["cursor"] = cursor
+        page = get_json(HOLDINGS_URL.format(address=address.lower(), query=urllib.parse.urlencode(q)))
+        if merged is None:
+            merged = page
+        else:
+            merged["items"] += page["items"]
+            seen = {d["dropId"] for d in merged["drops"]}
+            merged["drops"] += [d for d in page["drops"] if d["dropId"] not in seen]
+            merged["unavailableDropIds"] += page.get("unavailableDropIds", [])
+        cursor = page.get("nextCursor")
+        if not cursor:
+            break
+        time.sleep(1)
+    merged["nextCursor"] = None
+    return merged
 
 
 def iso(ts):
@@ -82,7 +65,7 @@ def iso(ts):
 
 
 def sniff(data):
-    """Return (extension, is_animated_possible) from magic bytes, or None if not an image we accept."""
+    """Image type from magic bytes, or None if it is not an image we accept."""
     if data[:8] == b"\x89PNG\r\n\x1a\n":
         return "png"
     if data[:3] == b"\xff\xd8\xff":
@@ -101,9 +84,7 @@ def png_width(path):
 
 
 def optimise(path, ext, max_px=640):
-    """Convert a static PNG/JPEG to WebP with cwebp, shrinking anything wider than max_px.
-    Skipped if cwebp is missing (the original is kept). GIF/WebP files are kept as delivered.
-    Returns the final extension."""
+    """Convert a static PNG/JPEG to WebP with cwebp (shrinking anything wider than max_px). Returns the extension."""
     if ext not in ("png", "jpg") or not shutil.which("cwebp"):
         return ext
     out = path.rsplit(".", 1)[0] + ".webp"
@@ -121,8 +102,6 @@ def optimise(path, ext, max_px=640):
 
 
 def download_art(url, dest_base):
-    """Fetch one artwork file from the POAPin media CDN (https + known host only).
-    Writes <dest_base>.<ext> and returns the extension."""
     if not url.startswith(ART_HOST):
         raise ValueError(f"refusing artwork URL outside {ART_HOST}: {url}")
     for attempt in range(4):
@@ -150,114 +129,108 @@ def existing_art(art_dir, did):
     return None
 
 
+def archive_extras(db_path, drop_ids, address):
+    """mint order + distinct holders for public drops, from a local POAP Archive SQLite (read-only)."""
+    con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+    con.execute("create temp table my_drops(drop_id integer primary key)")
+    con.executemany("insert into my_drops values (?)", [(i,) for i in drop_ids])
+    sub = "select drop_id from my_drops"
+    holders = {r[0]: r[1] for r in con.execute(
+        f"select drop_id, count(distinct owner_address) from tokens where drop_id in ({sub}) group by drop_id")}
+    order = {r[0]: r[1] for r in con.execute(
+        "select poap_id, o from (select poap_id, owner_address, row_number() over "
+        f"(partition by drop_id order by minted_on, poap_id) as o from tokens where drop_id in ({sub})) "
+        "where lower(owner_address) = ?", (address.lower(),))}
+    snap = {r[0]: r[1] for r in con.execute("select key, value from snapshot_metadata")}
+    return holders, order, snap
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--export", required=True, help="POAPin address export JSON")
-    ap.add_argument("--db", help="path to an already-downloaded poap.sqlite (otherwise downloaded)")
-    ap.add_argument("--no-archive", action="store_true", help="skip POAP Archive (basic fields only)")
+    g = ap.add_mutually_exclusive_group(required=True)
+    g.add_argument("--holdings", help="holdings export JSON saved from the POAPin API")
+    g.add_argument("--fetch", action="store_true", help="download the holdings export for --address now")
+    ap.add_argument("--address", default=ADDRESS)
+    ap.add_argument("--db", help="optional local poap.sqlite from poaparchive.com (mint order / holders)")
     ap.add_argument("--ens", default="luksgrin.eth")
     ap.add_argument("--root", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
     a = ap.parse_args()
     root = os.path.abspath(a.root)
     art_dir = os.path.join(root, "art")
     os.makedirs(art_dir, exist_ok=True)
-    os.makedirs(os.path.join(root, "data"), exist_ok=True)
+    os.makedirs(os.path.join(root, "data", "sources"), exist_ok=True)
 
-    with open(a.export, encoding="utf-8") as f:
-        exp = json.load(f)
-    tokens = exp["tokens"]
-    address = exp["queried_address"]
-    print(f"{len(tokens)} tokens in export for {address}")
+    if a.fetch:
+        h = fetch_holdings(a.address)
+        with open(os.path.join(root, "data", "sources", "poapin-holdings.json"), "w", encoding="utf-8") as f:
+            json.dump(h, f, ensure_ascii=False)
+        print("downloaded holdings export -> data/sources/poapin-holdings.json")
+    else:
+        with open(a.holdings, encoding="utf-8") as f:
+            h = json.load(f)
+    address = h.get("address") or a.address
+    if h.get("schemaVersion") != "poapin-personal-holdings-page-v2" or h.get("nextCursor"):
+        sys.exit("unexpected holdings document (wrong schema or still paginated)")
+    items, drops = h["items"], {d["dropId"]: d for d in h["drops"]}
+    missing = {i["dropId"] for i in items} - set(drops)
+    if missing:
+        sys.exit(f"{len(missing)} held drops have no metadata in the export: {sorted(missing)[:5]}")
+    print(f"{len(items)} tokens, {len(drops)} drops for {address} (holdings {h.get('snapshotId')}, catalogue {h.get('catalogSnapshotId')})")
 
-    # --- POAP Archive (extra fields + artwork for public drops) -----------------------------
-    zip_names, z, rf, con, snap = set(), None, None, None, {}
-    archive_drops, supply, order, emails = {}, {}, {}, {}
-    if not a.no_archive:
-        rf = HTTPRangeFile(ZIP_URL)
-        z = zipfile.ZipFile(rf)
-        zip_names = {i.filename for i in z.infolist()}
-        db_path, tmp = a.db, None
-        if not db_path:
-            tmp = tempfile.mkdtemp(prefix="poap-db-")
-            db_path = os.path.join(tmp, "poap.sqlite")
-            print("downloading dist/poap.sqlite (~0.6 GB compressed)...", flush=True)
-            with z.open("dist/poap.sqlite") as src, open(db_path, "wb") as dst:
-                shutil.copyfileobj(src, dst, 1 << 20)
-        con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
-        con.row_factory = sqlite3.Row
-        snap = {r["key"]: r["value"] for r in con.execute("select key, value from snapshot_metadata")}
-        ids = sorted({t["drop_id"] for t in tokens})
-        con.execute("create temp table my_drops(drop_id integer primary key)")
-        con.executemany("insert into my_drops values (?)", [(i,) for i in ids])
-        sub = "select drop_id from my_drops"
-        archive_drops = {r["drop_id"]: dict(r) for r in con.execute(f"select * from drops where drop_id in ({sub})")}
-        emails = {r["drop_id"]: dict(r) for r in con.execute(
-            f"select * from email_reservation_stats where drop_id in ({sub})")}
-        supply = {r["drop_id"]: (r["n"], r["holders"]) for r in con.execute(
-            f"select drop_id, count(*) n, count(distinct owner_address) holders from tokens "
-            f"where drop_id in ({sub}) group by drop_id")}
-        order = {r["poap_id"]: r["o"] for r in con.execute(
-            "select poap_id, o from (select poap_id, owner_address, row_number() over "
-            f"(partition by drop_id order by minted_on, poap_id) as o from tokens where drop_id in ({sub})) "
-            "where lower(owner_address) = ?", (address.lower(),))}
-        print(f"archive knows {len(archive_drops)} of {len(ids)} drops")
+    holders, order, snap = ({}, {}, {})
+    if a.db:
+        holders, order, snap = archive_extras(a.db, sorted(drops), address)
+        print(f"archive extras for {len(holders)} drops")
 
-    # --- assemble ----------------------------------------------------------------------------
-    poaps, n_zip, n_cdn, art_missing = [], 0, 0, []
-    for i, t in enumerate(sorted(tokens, key=lambda t: (t["minted_on"] or 0, t["poap_id"]), reverse=True), 1):
-        did = t["drop_id"]
+    poaps, n_cdn, art_missing = [], 0, []
+    for it in sorted(items, key=lambda t: (t["mintedOn"] or 0, t["poapId"]), reverse=True):
+        did = it["dropId"]
+        d = drops[did]
+        country = (d.get("country") or "").strip() or None
         drop = {
-            "drop_id": did, "title": t.get("title"), "start_date": t.get("start_date"),
-            "end_date": t.get("end_date"), "city": t.get("city"), "country": t.get("country"),
-            "event_url": t.get("event_url"),
+            "drop_id": did, "fancy_id": d.get("fancyId"), "title": d.get("title"), "description": d.get("description"),
+            "start_date": d.get("startDate"), "end_date": d.get("endDate"), "expiry_date": d.get("expiryDate"),
+            "city": (d.get("city") or "").strip() or None, "country": country, "event_url": d.get("eventUrl"),
+            "year": d.get("year"), "is_virtual": (1 if d.get("isVirtual") else 0) if d.get("isVirtual") is not None else None,
+            "platform": d.get("platform"), "channel": d.get("channel"), "location_type": d.get("locationType"),
+            "timezone": d.get("timezone"), "created_at": d.get("createdAt"), "featured_on": d.get("featuredOn"),
+            "integrator_id": d.get("integratorId"), "image_url": d.get("imageUrl"), "has_artwork": d.get("hasArtwork"),
         }
-        for k in ARCHIVE_FIELDS:
-            drop[k] = None
-        ad = archive_drops.get(did)
-        if ad:
-            for k in ARCHIVE_FIELDS:
-                drop[k] = ad.get(k)
-        if drop["year"] is None and drop["start_date"]:
-            drop["year"] = int(drop["start_date"][:4])
-
         art = existing_art(art_dir, did)
         if art:
             ext = art.rsplit(".", 1)[1]
-            if ext in ("png", "jpg"):  # downloaded by an earlier run before optimisation existed
+            if ext in ("png", "jpg"):
                 art = f"art/{did}.{optimise(os.path.join(art_dir, f'{did}.{ext}'), ext)}"
-        elif f"dist/artwork/{did}.webp" in zip_names:
-            with z.open(f"dist/artwork/{did}.webp") as src, open(os.path.join(art_dir, f"{did}.webp"), "wb") as dst:
-                shutil.copyfileobj(src, dst)
-            art, n_zip = f"art/{did}.webp", n_zip + 1
-        elif t.get("artwork_url"):
+        elif d.get("imageUrl"):
             try:
-                ext = download_art(t["artwork_url"], os.path.join(art_dir, str(did)))
+                ext = download_art(d["imageUrl"], os.path.join(art_dir, str(did)))
                 art, n_cdn = f"art/{did}.{ext}", n_cdn + 1
                 time.sleep(0.15)
             except Exception as e:
                 art_missing.append((did, str(e)[:60]))
         poaps.append({
-            "poap_id": t["poap_id"], "source_uid": t["source_uid"], "network": t["network"],
-            "minted_on": t["minted_on"], "minted_at": iso(t["minted_on"]),
-            "transfer_count": t["transfer_count"], "drop_id": did,
-            "is_private": bool(t.get("is_private")), "is_hidden": bool(t.get("is_hidden")),
-            "drop": drop, "email_reservations": emails.get(did),
-            "stats": {"minted_supply": supply.get(did, (None, None))[0],
-                      "distinct_holders": supply.get(did, (None, None))[1],
-                      "mint_order": order.get(t["poap_id"])},
+            "poap_id": it["poapId"], "source_uid": it["sourceUid"], "network": it["network"],
+            "minted_on": it["mintedOn"], "minted_at": iso(it["mintedOn"]), "transfer_count": it["transferCount"],
+            "drop_id": did, "is_private": bool(d.get("isPrivate")), "is_hidden": bool(d.get("isHidden")),
+            "drop": drop,
+            "email_reservations": {"total": d.get("reservationsTotal"), "minted": d.get("reservationsMinted"),
+                                   "unminted": d.get("reservationsUnminted")},
+            "stats": {"minted_supply": d.get("tokenCount"), "drop_transfer_count": d.get("dropTransferCount"),
+                      "moments_uploaded": d.get("momentsUploaded"),
+                      "distinct_holders": holders.get(did), "mint_order": order.get(it["poapId"])},
             "art": art,
         })
-        if i % 50 == 0:
-            print(f"  {i}/{len(tokens)}", flush=True)
 
+    snap_date = re.search(r"\d{4}-\d{2}-\d{2}", h.get("snapshotId") or "")
     out = {
         "owner": {"ens": a.ens, "address": address},
         "sources": {
-            "holdings": {"name": "POAPin Archive export", "url": "https://poap.in/",
-                         "schema": exp.get("schema_version"), "holdings_snapshot_at": exp.get("snapshot_at"),
-                         "catalog_snapshot": exp.get("catalog_snapshot_id")},
-            "archive": ({"name": "POAP Archive", "url": "https://poaparchive.com/",
-                         "snapshot_at": snap.get("snapshot_at")} if snap else None),
+            "holdings": {"name": "POAPin Archive holdings export", "url": "https://poap.in/",
+                         "schema": h.get("schemaVersion"), "snapshot_id": h.get("snapshotId"),
+                         "holdings_snapshot_at": f"{snap_date.group(0)}T00:00:00Z" if snap_date else None,
+                         "catalog_snapshot": h.get("catalogSnapshotId")},
+            "archive": ({"name": "POAP Archive", "url": "https://poaparchive.com/", "snapshot_at": snap.get("snapshot_at")}
+                        if snap else None),
         },
         "built_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "count": len(poaps),
@@ -266,12 +239,11 @@ def main():
     with open(os.path.join(root, "data", "poaps.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
         f.write("\n")
-    print(f"wrote data/poaps.json: {len(poaps)} POAPs | artwork new: {n_zip} from archive zip, {n_cdn} from POAPin CDN"
-          + (f" | archive bytes {rf.bytes_fetched/1e6:.0f} MB" if rf else ""))
+    with_desc = sum(1 for p in poaps if p["drop"]["description"])
+    print(f"wrote data/poaps.json: {len(poaps)} POAPs, {with_desc} with a description, "
+          f"{sum(1 for p in poaps if p['art'])} with artwork ({n_cdn} newly downloaded)")
     if art_missing:
         print("artwork FAILED for:", art_missing)
-    if not a.db and not a.no_archive and "tmp" in dir():
-        shutil.rmtree(tmp, ignore_errors=True)
 
 
 if __name__ == "__main__":

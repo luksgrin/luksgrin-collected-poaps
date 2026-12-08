@@ -111,8 +111,8 @@
 
     const src = $('sources');
     src.replaceChildren('Data: ', h('a', { href: 'https://poap.in/', rel: 'noopener', text: 'POAPin Archive' }),
-      ' (holdings and basic details) and ', h('a', { href: 'https://poaparchive.com/', rel: 'noopener', text: 'POAP Archive' }),
-      ' (descriptions and supply for public drops).');
+      ' (holdings and full drop metadata, including private drops) and ', h('a', { href: 'https://poaparchive.com/', rel: 'noopener', text: 'POAP Archive' }),
+      ' (mint number and holder counts for public drops).');
 
     buildYearChips(); buildChainSelect();
     bind();
@@ -270,6 +270,7 @@
     $('s-desc').hidden = !d.description;
 
     const s = p.stats || {};
+    const er = p.email_reservations;
     const url = safeUrl(d.event_url);
     const facts = [
       fact('Event date', eventDate(d)),
@@ -281,7 +282,13 @@
       fact('Mint number', s.mint_order && s.minted_supply ? `${num(s.mint_order)} of ${num(s.minted_supply)}` : null),
       fact('Total minted', s.minted_supply != null ? num(s.minted_supply) : null),
       fact('Holders', s.distinct_holders != null ? num(s.distinct_holders) : null),
-      fact('Transfers', p.transfer_count != null ? num(p.transfer_count) : null),
+      fact('Transfers (this POAP)', p.transfer_count != null ? num(p.transfer_count) : null),
+      fact('Transfers (whole drop)', s.drop_transfer_count != null ? num(s.drop_transfer_count) : null),
+      fact('Email claims', er && er.total ? `${num(er.minted)} of ${num(er.total)} claimed` : null),
+      fact('Moments uploaded', s.moments_uploaded ? num(s.moments_uploaded) : null),
+      fact('Drop created', fmt(dateFmt, d.created_at)),
+      fact('Claimable until', fmt(dateFmt, d.expiry_date)),
+      fact('Timezone', d.timezone),
       fact('Website', url ? h('a', { href: url.href, target: '_blank', rel: 'noopener noreferrer', text: url.hostname }) : null),
     ].filter(Boolean).flat();
     $('s-facts').replaceChildren(...facts);
