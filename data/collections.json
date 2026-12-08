@@ -3,7 +3,7 @@
   "ens": "luksgrin.eth",
   "address": "0x64DEfa36Cd321A44ADDDad64414A9060D1D98599"
  },
- "built_at": "2026-12-08T10:43:56Z",
+ "built_at": "2026-12-08T10:49:59Z",
  "source": {
   "name": "POAP Compass (public GraphQL)",
   "url": "https://public.compass.poap.tech/v1/graphql"
@@ -18,7 +18,7 @@
    "year": 2021,
    "role": "collected",
    "url": "https://poap.in/collections/2831",
-   "logo": null,
+   "logo": "art/collections/2831.webp",
    "drop_ids": [
     9064,
     40129,
@@ -63,7 +63,7 @@
    "year": null,
    "role": "collected",
    "url": "https://poap.in/collections/21937",
-   "logo": null,
+   "logo": "art/collections/21937.webp",
    "drop_ids": [
     208132,
     208135
