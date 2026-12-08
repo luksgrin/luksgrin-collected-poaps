@@ -21,9 +21,10 @@ The page shows a **snapshot**, not a live wallet view. POAPs minted, moved or bu
 | Source | Used for | Snapshot |
 |---|---|---|
 | [POAPin Archive](https://poap.in/) holdings export | The list of held POAPs (409, **including POAPs from private drops**) with the **complete metadata of every drop**: description, place, dates, supply, reservations, transfers, Moments, artwork URL | holdings 2026-07-28, catalogue 2026-07-02 |
-| [POAP Archive](https://poaparchive.com/) SQLite (optional) | "Mint number" and holder counts, for **public** drops only (159 of the 409) | 2026-08-20 |
+| [POAP Archive](https://poaparchive.com/) SQLite (optional) | "Mint number" and holder counts for **public** drops (160 of the 409) | 2026-08-20 |
+| POAP's public GraphQL service ([Compass](https://public.compass.poap.tech/v1/graphql), no key needed) | "Mint number" and holder counts for the **private** drops the archive lacks (249), computed from each drop's token list; owner addresses are used only to count and are never stored | queried 2026-12-08 |
 
-The POAP Archive does not contain private drops, so mint number and holder counts are missing for those 249 POAPs; everything else is complete for all 409.
+With all three, every one of the 409 POAPs has complete metadata. The Compass service allows one query per request and caps each response at 100 rows, so the script pages through each drop slowly. Run it with `--compass` (add `--db` for the archive part).
 
 Artwork and descriptions belong to their original creators and event organisers. This repository only archives them for personal display.
 
@@ -57,7 +58,7 @@ python3 -m http.server 8000
    ```
 
    or from a copy you already saved: `python3 scripts/build_data.py --holdings data/sources/poapin-holdings.json`.
-   Pass `--db path/to/poap.sqlite` (from [poaparchive.com](https://poaparchive.com/)) to also add mint number and holder counts for public drops. The script needs only the Python standard library; missing artwork is downloaded, and if `cwebp` is installed large PNGs are converted to 640 px WebP to keep the page light.
+   Add `--compass` to fill mint number and holder counts for private drops, and `--db path/to/poap.sqlite` (from [poaparchive.com](https://poaparchive.com/)) for the public ones. The script needs only the Python standard library; missing artwork is downloaded, and if `cwebp` is installed large PNGs are converted to 640 px WebP to keep the page light.
 2. Commit `data/` and `art/`.
 
 > The "Build personal-site ZIP" button on poap.in could not be used for this address: its own consistency check compares the drop-detail snapshot (`2026-07-02-v1`, the catalogue) with the holdings snapshot (`compass-holdings-2026-07-28-v1`) and always fails while they differ. The holdings export used here already contains the same drop metadata.

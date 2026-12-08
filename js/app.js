@@ -111,8 +111,8 @@
 
     const src = $('sources');
     src.replaceChildren('Data: ', h('a', { href: 'https://poap.in/', rel: 'noopener', text: 'POAPin Archive' }),
-      ' (holdings and full drop metadata, including private drops) and ', h('a', { href: 'https://poaparchive.com/', rel: 'noopener', text: 'POAP Archive' }),
-      ' (mint number and holder counts for public drops).');
+      ' (holdings and full drop metadata, including private drops), ', h('a', { href: 'https://poaparchive.com/', rel: 'noopener', text: 'POAP Archive' }),
+      ' (mint number and holders of public drops) and POAP’s public Compass service (mint number and holders of private drops).');
 
     buildYearChips(); buildChainSelect();
     bind();

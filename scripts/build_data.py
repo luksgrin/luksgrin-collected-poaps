@@ -60,6 +60,48 @@ def fetch_holdings(address):
     return merged
 
 
+COMPASS_URL = "https://public.compass.poap.tech/v1/graphql"
+
+
+def compass_page(drop_id, offset, limit):
+    """One page of a drop's tokens from POAP's public GraphQL service (it allows one query per request and
+    silently caps the rows per response). Rows are ordered by mint time, then token id."""
+    query = ("{ poaps(where:{drop_id:{_eq:%d}}, order_by:[{minted_on:asc},{id:asc}], limit:%d, offset:%d)"
+             " { id minted_on collector_address } }" % (drop_id, limit, offset))
+    body = json.dumps({"query": query}).encode()
+    for attempt in range(4):
+        try:
+            req = urllib.request.Request(COMPASS_URL, data=body, headers={**UA, "content-type": "application/json"})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                data = json.loads(r.read())
+            if "errors" in data:
+                raise RuntimeError(data["errors"][0].get("message"))
+            return [(p["id"], p["minted_on"], (p["collector_address"] or "").lower()) for p in data["data"]["poaps"]]
+        except Exception:
+            if attempt == 3:
+                raise
+            time.sleep(2 * (attempt + 1))
+
+
+def compass_row_cap(drop_id, expected):
+    """Learn the server's per-response row cap using one drop with many tokens (None = no cap below `expected`)."""
+    rows = compass_page(drop_id, 0, 10000)
+    return None if len(rows) >= expected else len(rows)
+
+
+def compass_tokens(drop_id, page):
+    """Every token of a drop as (token_id, minted_on, owner_address), fetched page by page."""
+    rows, offset = [], 0
+    for _ in range(200):
+        chunk = compass_page(drop_id, offset, page)
+        rows += chunk
+        if len(chunk) < page:
+            break
+        offset += len(chunk)
+        time.sleep(0.4)
+    return rows
+
+
 def iso(ts):
     return datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") if ts else None
 
@@ -152,6 +194,8 @@ def main():
     g.add_argument("--fetch", action="store_true", help="download the holdings export for --address now")
     ap.add_argument("--address", default=ADDRESS)
     ap.add_argument("--db", help="optional local poap.sqlite from poaparchive.com (mint order / holders)")
+    ap.add_argument("--compass", action="store_true",
+                    help="fill in mint number + holder count for drops the archive lacks (private drops) from POAP's public GraphQL")
     ap.add_argument("--ens", default="luksgrin.eth")
     ap.add_argument("--root", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
     a = ap.parse_args()
@@ -181,6 +225,34 @@ def main():
     if a.db:
         holders, order, snap = archive_extras(a.db, sorted(drops), address)
         print(f"archive extras for {len(holders)} drops")
+
+    compass_used = False
+    if a.compass:
+        mine = {i["dropId"]: i["poapId"] for i in items}
+        need = [did for did in sorted(drops) if holders.get(did) is None]
+        n_ok = n_skip = n_diff = 0
+        biggest = max(need, key=lambda x: drops[x].get("tokenCount") or 0)
+        cap = compass_row_cap(biggest, drops[biggest].get("tokenCount") or 1)
+        page = cap or 1000
+        print(f"asking POAP's public GraphQL about {len(need)} drops (server row cap: {cap or 'none seen'}; page size {page})...", flush=True)
+        for k, did in enumerate(need, 1):
+            if (drops[did].get("tokenCount") or 0) > 5000:      # too big to list politely; leave blank
+                n_skip += 1
+                continue
+            rows = compass_tokens(did, page)
+            if mine[did] not in [r[0] for r in rows]:
+                n_skip += 1
+                continue
+            order[mine[did]] = [r[0] for r in rows].index(mine[did]) + 1      # mint number: by mint time, then id
+            holders[did] = len({r[2] for r in rows if r[2]})                   # distinct current owners (addresses are not stored)
+            if len(rows) != (drops[did].get("tokenCount") or len(rows)):
+                n_diff += 1
+            n_ok += 1
+            time.sleep(0.4)
+            if k % 50 == 0:
+                print(f"  {k}/{len(need)}", flush=True)
+        compass_used = True
+        print(f"compass: filled {n_ok} drops, skipped {n_skip}; supply differs from the snapshot's tokenCount for {n_diff}")
 
     poaps, n_cdn, art_missing = [], 0, []
     for it in sorted(items, key=lambda t: (t["mintedOn"] or 0, t["poapId"]), reverse=True):
@@ -231,6 +303,8 @@ def main():
                          "catalog_snapshot": h.get("catalogSnapshotId")},
             "archive": ({"name": "POAP Archive", "url": "https://poaparchive.com/", "snapshot_at": snap.get("snapshot_at")}
                         if snap else None),
+            "compass": ({"name": "POAP Compass (public GraphQL)", "url": COMPASS_URL,
+                         "queried_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")} if compass_used else None),
         },
         "built_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "count": len(poaps),
