@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>luksgrin.eth · POAP stats</title>
+  <meta name="description" content="Statistics about the POAP collection of luksgrin.eth: timeline, countries, rarity, early mints and more.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#050010">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ff00ff'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+  <div class="top-banner" aria-hidden="true"><span>&#9733; poap stats &#9733; numbers, but make it emo &#9733; 409 badges and counting &#9733;</span></div>
+  <nav class="nav" aria-label="Site">
+    <a href="/">&laquo; luksgrin.xyz</a>
+    <a href="../">collection</a>
+    <a href="./" aria-current="page">stats</a>
+  </nav>
+
+  <header class="hero">
+    <p class="eyebrow">~*~ POAP stats ~*~</p>
+    <h1>luksgrin.eth</h1>
+    <p class="snapshot" id="snapshot"></p>
+    <dl class="stats" id="stats" aria-label="Headline numbers"></dl>
+  </header>
+
+  <main class="wrap">
+    <p class="empty" id="error" hidden></p>
+    <noscript><p class="empty">This page needs JavaScript to draw the charts.</p></noscript>
+    <div class="s-grid" id="out"></div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <p class="tiny">&#9825; stay weird &#9825; &middot; <a href="/">back to luksgrin.xyz</a> &middot; <a href="../">back to the collection</a></p>
+      <p>Computed in your browser from the same snapshot as the gallery (<code>data/poaps.json</code>). Countries come from each drop's own free-text
+         "country" field, so a few spellings were merged and drops without a country are counted as unknown.</p>
+    </div>
+  </footer>
+  <script src="stats.js" defer></script>
+</body>
+</html>

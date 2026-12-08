@@ -49,7 +49,14 @@
     return drop.is_virtual === 1 ? 'Virtual' : '';
   }
   const eventYear = (p) => (p.drop.year != null ? Number(p.drop.year) : (p.drop.start_date ? Number(p.drop.start_date.slice(0, 4)) : null));
-  const countryKey = (c) => String(c || '').trim().toLowerCase().replace(/^the\s+/, '');
+  // country is free text in the drops: merge the obvious variants (same rules as stats/stats.js)
+  const COUNTRY_ALIASES = { columbia: 'colombia', colmbia: 'colombia', turkiye: 'turkey', 'türkiye': 'turkey', usa: 'united states',
+    'united states of america': 'united states', 'españa': 'spain', 'portugal, spain': 'portugal' };
+  const NOT_A_COUNTRY = new Set(['worldwide', 'woldwide', 'cow-land', '']);
+  const countryKey = (c) => {
+    const k = String(c || '').normalize('NFC').replace(/[^\p{L}\p{N}, -]/gu, '').trim().toLowerCase().replace(/^the\s+/, '');
+    return NOT_A_COUNTRY.has(k) ? '' : (COUNTRY_ALIASES[k] || k);
+  };
   const num = (n) => (n == null ? '' : Number(n).toLocaleString('en'));
   function safeUrl(u) {
     try { const x = new URL(String(u)); return (x.protocol === 'https:' || x.protocol === 'http:') ? x : null; } catch { return null; }

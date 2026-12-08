@@ -12,7 +12,8 @@ It is a plain static site (HTML + CSS + vanilla JS, no framework and no build st
 - Search across title, place and description; filter by year and network; sort by mint date, event date or title; grid and list layouts.
 - Detail sheet for every POAP: artwork, description, event dates, location, network, token and drop IDs, mint time, mint number, supply and holders (where the data exists) and links.
 - Deep links: `#poap-<token id>` opens a specific badge. Swipe or use ← → inside the sheet to move between badges.
-- Light and dark themes (follows the system), keyboard accessible, works without any third-party requests.
+- A late-2000s MySpace / emo look to match [luksgrin.xyz](https://luksgrin.xyz) (dark neon, glitter title, pixel fonts), keyboard accessible, works without any third-party requests (the two fonts are self-hosted in `fonts/`).
+- A [stats page](https://luksgrin.xyz/luksgrin-collected-poaps/stats/): minted-per-month timeline, countries, "I met X at Y" ranking, early-minter score, rarest and biggest drops, networks, virtual/private split, year-in-review cards and a mint calendar. All of it is computed in the browser from `data/poaps.json`.
 
 ## Data and its limits
 
@@ -32,7 +33,10 @@ Artwork and descriptions belong to their original creators and event organisers.
 
 ```
 index.html            page shell
-css/styles.css        styles (light/dark, responsive)
+css/styles.css        styles (dark neon, responsive)
+fonts/                self-hosted VT323 and UnifrakturMaguntia (SIL OFL)
+stats/index.html      stats page shell
+stats/stats.js        stats page: computes and draws every chart (no dependencies)
 js/app.js             rendering, search, filters, detail sheet (no dependencies)
 data/poaps.json       the merged collection data used by the page
 data/sources/         the raw POAPin holdings export the data was built from
