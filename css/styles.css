@@ -232,3 +232,19 @@ dialog::backdrop { background: rgba(5, 0, 16, .78); backdrop-filter: blur(3px); 
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .top-banner span { padding-left: 0; }
 }
+
+/* ---------- collections strip ---------- */
+.collist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 840px) { .collist { grid-template-columns: repeat(3, 1fr); } }
+.collist__item { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 10px; align-items: start; padding: 8px; border: 1px dashed var(--ring); background: rgba(0, 0, 0, .35); }
+.collist__item img, .collist__logo { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px #000, 0 0 0 3px var(--ring), 0 0 10px var(--accent); background: var(--surface-2); }
+.collist__logo { display: grid; place-items: center; font: 28px var(--goth); color: var(--accent); }
+.collist__item b { color: #fff; margin-right: 6px; text-shadow: 0 0 4px var(--accent); }
+.collist__item p { margin: 3px 0 0; font-size: .88rem; line-height: 1.3; }
+.collist__item .collist__meta { font: 16px var(--pixel); color: var(--muted); }
+.linkbtn { all: unset; cursor: pointer; color: var(--accent-2); text-decoration: underline; text-shadow: 0 0 4px rgba(0, 229, 255, .55); }
+.linkbtn:hover { color: #ffff66; }
+.tag--col { background: #003344; border-color: var(--accent-2); color: var(--accent-2); }
+
+.section-title { grid-column: 1 / -1; margin: 14px 0 0; text-align: center; font: 34px/1.1 var(--goth); color: #fff; text-shadow: 0 0 8px var(--accent), 0 0 16px var(--accent-2); }
+.ranklist li > span:nth-child(2) { line-height: 1.2; }

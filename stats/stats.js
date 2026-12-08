@@ -78,6 +78,9 @@
   function timeline(ALL) {
     const counts = new Map();
     for (const p of ALL) counts.set(month(p), (counts.get(month(p)) || 0) + 1);
+    return timelineFrom(counts, '» minted per month', ALL.length, 'POAPs', 'whole collection');
+  }
+  function timelineFrom(counts, title, total, unit, of) {
     const keys = [...counts.keys()].sort();
     const [y0, m0] = keys[0].split('-').map(Number), [y1, m1] = keys[keys.length - 1].split('-').map(Number);
     const series = [];
@@ -97,8 +100,8 @@
       if (peak) svg.append(s('text', { class: 'peak', x: Math.min(x, W - 120), y: H - padB - bh - 4, text: `${MONTHS[mm - 1]} ${yy}: ${v}` }));
     });
     const peakKey = series.find((x) => x[1] === max)[0];
-    return module('» minted per month', true, svg,
-      h('p', { class: 'note', text: `Busiest month: ${MONTHS[Number(peakKey.slice(5)) - 1]} ${peakKey.slice(0, 4)} with ${num(max)} POAPs (${pct(max, ALL.length)}% of the whole collection).` }));
+    return module(title, true, svg,
+      h('p', { class: 'note', text: `Busiest month: ${MONTHS[Number(peakKey.slice(5)) - 1]} ${peakKey.slice(0, 4)} with ${num(max)} ${unit} (${pct(max, total)}% of the ${of}).` }));
   }
 
   function countries(ALL) {
@@ -202,6 +205,37 @@
       h('p', { class: 'note', text: `${num(days.size)} different mint days · most in one day: ${best[0]} with ${num(best[1])} POAPs (darker = fewer, yellow = 11+).` }));
   }
 
+  // ---- the drops luksgrin released (data/collections.json, collection 2832) ----
+  function offeredSection(C) {
+    const col = C.collections.find((c) => c.role === 'offered');
+    const o = C.offered, sum = o.summary;
+    const drops = o.drops.map((d) => ({ ...d, meta: C.drops[String(d.drop_id)] || {} }));
+    const monthly = new Map();
+    for (const d of drops) for (const [k, v] of Object.entries(d.monthly)) monthly.set(k, (monthly.get(k) || 0) + v);
+    const repeat = Object.entries(sum.met_histogram).map(([k, v]) => [k === '1' ? 'met once' : `met ${k} times`, v]);
+    const out = [
+      h('h2', { class: 'section-title', text: `✦ drops i released · ${col ? col.title : 'web3 friends'} ✦` }),
+      module('» the numbers', false,
+        h('div', { class: 'big' }, num(sum.distinct_collectors), ' ', h('small', { text: 'different people collected one of my drops' })),
+        h('div', { class: 'big' }, num(sum.total_minted_by_others), ' ', h('small', { text: `mints across ${sum.drops} drops (not counting my own)` })),
+        h('div', { class: 'big' }, `${sum.most_drops_met_by_one_person}×`, ' ', h('small', { text: 'most drops collected by a single person' })),
+        h('p', { class: 'note', text: 'Counted from each drop’s public token list. Addresses are never stored.' })),
+      module('» how many times have we met?', false, bars(repeat),
+        h('p', { class: 'note', text: 'People grouped by how many of my drops they collected.' })),
+      module('» mints per drop', true, h('ol', { class: 'ranklist' }, ...[...drops].sort((a, b) => b.minted_by_others - a.minted_by_others).map((d) => {
+        const m = d.meta, held = !!m.art && ART_RE.test(m.art);
+        const label = String(m.title || d.drop_id).replace(/^You've met luksgrin at /, '').replace(/^I met luksgrin\.eth at /, '');
+        const when = [m.start_date ? m.start_date.slice(0, 10) : null, m.city].filter(Boolean).join(' · ');
+        return h('li', {}, held ? h('img', { src: '../' + m.art, alt: '', loading: 'lazy', decoding: 'async', width: 44, height: 44 }) : h('span'),
+          h('span', {}, h('a', { href: `https://poap.in/drop/${encodeURIComponent(d.drop_id)}`, rel: 'noopener noreferrer', target: '_blank', text: label }),
+            h('br'), h('span', { class: 'note', text: `${when} · ${num(d.collectors)} ${d.collectors === 1 ? 'person' : 'people'}` })),
+          h('span', { class: 'v', text: `${num(d.minted_by_others)} minted` }));
+      }))),
+    ];
+    if (monthly.size) out.push(timelineFrom(monthly, '» my drops minted per month', sum.total_minted_by_others, 'mints', 'mints on my drops'));
+    return out;
+  }
+
   async function main() {
     let data;
     try { const r = await fetch('../data/poaps.json', { cache: 'no-cache' }); if (!r.ok) throw new Error(`HTTP ${r.status}`); data = await r.json(); }
@@ -218,7 +252,10 @@
     $('stats').replaceChildren(stat('POAPs', num(ALL.length)), stat('Events', num(new Set(ALL.map((p) => p.drop_id)).size)),
       stat('Countries', num(cs.size)), stat('Networks', num(new Set(ALL.map((p) => p.network)).size)),
       stat('Mint days', num(new Set(ALL.map((p) => p.minted_at.slice(0, 10))).size)));
-    $('out').replaceChildren(timeline(ALL), countries(ALL), metRanking(ALL), earlyMinter(ALL), rarest(ALL), biggest(ALL), chains(ALL), kinds(ALL), yearCards(ALL), heatmap(ALL));
+    let C = null;
+    try { const r = await fetch('../data/collections.json', { cache: 'no-cache' }); if (r.ok) C = await r.json(); } catch { /* optional */ }
+    const offered = C && C.offered && C.offered.drops.length ? offeredSection(C) : [];
+    $('out').replaceChildren(h('h2', { class: 'section-title', text: '✦ drops i collected ✦' }), timeline(ALL), countries(ALL), metRanking(ALL), earlyMinter(ALL), rarest(ALL), biggest(ALL), chains(ALL), kinds(ALL), yearCards(ALL), heatmap(ALL), ...offered);
   }
   main();
 })();

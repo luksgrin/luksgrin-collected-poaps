@@ -48,6 +48,10 @@
           <span class="sr">Network</span>
           <select id="chain" aria-label="Filter by network"></select>
         </label>
+        <label class="select" id="col-wrap" hidden>
+          <span class="sr">Collection</span>
+          <select id="col" aria-label="Filter by collection"></select>
+        </label>
         <label class="select">
           <span class="sr">Sort</span>
           <select id="sort" aria-label="Sort order">
@@ -63,6 +67,11 @@
           <button type="button" id="v-list" class="seg__btn" aria-pressed="false">List</button>
         </div>
       </div>
+    </section>
+
+    <section class="module" id="collections" aria-label="POAP collections" hidden>
+      <div class="module-head">&#9733; my poap collections &#9733;</div>
+      <div class="module-body"><ul class="collist" id="collist"></ul></div>
     </section>
 
     <p class="count" id="count" aria-live="polite"></p>

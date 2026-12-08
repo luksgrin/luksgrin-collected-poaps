@@ -13,7 +13,8 @@
   const ART_RE = /^art\/\d+\.(webp|gif|png|jpg)$/;
 
   const $ = (id) => document.getElementById(id);
-  const state = { q: '', year: 'all', chain: 'all', sort: 'minted-desc', view: 'grid' };
+  const state = { q: '', year: 'all', chain: 'all', col: 'all', sort: 'minted-desc', view: 'grid' };
+  let COLS = [];
   let DATA = null, ALL = [], LIST = [], shown = PAGE, lastGroup = null, openIndex = -1;
 
   // ---------- helpers ----------
@@ -76,6 +77,16 @@
         .filter((x) => x != null).join(' ').toLowerCase();
       return p;
     });
+    // optional enrichment: the POAP collections luksgrin curates (data/collections.json). The gallery works without it.
+    try {
+      const r = await fetch('data/collections.json', { cache: 'no-cache' });
+      if (r.ok) {
+        COLS = (await r.json()).collections || [];
+        const by = new Map();
+        for (const c of COLS) for (const id of c.drop_ids) { if (!by.has(id)) by.set(id, []); by.get(id).push(c); }
+        for (const p of ALL) p._cols = by.get(p.drop_id) || [];
+      }
+    } catch { /* ignore */ }
     init();
   }
   function fail(e) {
@@ -121,7 +132,7 @@
       ' (holdings and full drop metadata, including private drops), ', h('a', { href: 'https://poaparchive.com/', rel: 'noopener', text: 'POAP Archive' }),
       ' (mint number and holders of public drops) and POAP’s public Compass service (mint number and holders of private drops).');
 
-    buildYearChips(); buildChainSelect();
+    buildYearChips(); buildChainSelect(); buildCollections();
     bind();
     apply();
     openFromHash();
@@ -142,6 +153,27 @@
       ...[...counts.entries()].sort((a, b) => b[1] - a[1]).map(([n, c]) => h('option', { value: n, text: `${netName(n)} (${c})` })));
   }
 
+  function buildCollections() {
+    if (!COLS.length) return;
+    const held = (c) => ALL.filter((p) => (p._cols || []).includes(c)).length;
+    $('col-wrap').hidden = false;
+    $('col').replaceChildren(h('option', { value: 'all', text: 'All collections' }),
+      ...COLS.map((c) => h('option', { value: String(c.id), text: `${c.title} (${held(c)})` })));
+    $('col').addEventListener('change', (e) => { state.col = e.target.value; apply(); });
+    $('collist').replaceChildren(...COLS.map((c) => {
+      const mine = c.role === 'offered';
+      const logo = c.logo && ART_RE.test(c.logo.replace(/^art\/collections\//, 'art/')) ? h('img', { src: c.logo, alt: '', loading: 'lazy', width: 56, height: 56 }) : h('span', { class: 'collist__logo', 'aria-hidden': 'true', text: c.title.slice(0, 1) });
+      return h('li', { class: 'collist__item' }, logo,
+        h('div', {},
+          h('b', { text: c.title }), h('span', { class: 'tag', text: mine ? 'drops i released' : 'drops i hold' }),
+          c.description ? h('p', { text: c.description }) : null,
+          h('p', { class: 'collist__meta' }, `${c.drop_ids.length} drops · ${held(c)} in my wallet · `,
+            h('button', { type: 'button', class: 'linkbtn', text: 'filter the gallery', onclick: () => { state.col = String(c.id); $('col').value = state.col; apply(); $('grid').scrollIntoView({ behavior: 'smooth' }); } }),
+            ' · ', h('a', { href: c.url, target: '_blank', rel: 'noopener noreferrer', text: 'poap.in' }))));
+    }));
+    $('collections').hidden = false;
+  }
+
   // ---------- filtering / sorting ----------
   const sorters = {
     'minted-desc': (a, b) => (b.minted_on || 0) - (a.minted_on || 0) || b.poap_id - a.poap_id,
@@ -155,6 +187,7 @@
     LIST = ALL.filter((p) =>
       (state.year === 'all' || String(p._year) === state.year) &&
       (state.chain === 'all' || p.network === state.chain) &&
+      (state.col === 'all' || (p._cols || []).some((c) => String(c.id) === state.col)) &&
       (!q || q.split(/\s+/).every((t) => p._hay.includes(t)))
     ).sort(sorters[state.sort]);
     shown = PAGE; lastGroup = null;
@@ -252,7 +285,7 @@
     let i = LIST.findIndex((p) => p.poap_id === Number(m[1]));
     if (i < 0) {  // filtered out by the current search/filters: clear them and look again
       if (!ALL.some((x) => x.poap_id === Number(m[1]))) return;
-      state.q = ''; state.year = 'all'; state.chain = 'all'; $('q').value = ''; $('chain').value = 'all'; buildYearChips();
+      state.q = ''; state.year = 'all'; state.chain = 'all'; state.col = 'all'; $('q').value = ''; $('chain').value = 'all'; $('col').value = 'all'; buildYearChips();
       apply(); i = LIST.findIndex((p) => p.poap_id === Number(m[1]));
       if (i < 0) return;
     }
@@ -272,6 +305,7 @@
     if (p.is_private) tags.push(h('span', { class: 'tag tag--private', text: 'Private drop' }));
     if (d.is_virtual === 1) tags.push(h('span', { class: 'tag', text: 'Virtual' }));
     tags.push(h('span', { class: 'tag', text: netName(p.network) }));
+    for (const c of p._cols || []) tags.push(h('span', { class: 'tag tag--col', text: c.title }));
     $('s-tags').replaceChildren(...tags);
     $('s-desc').textContent = (d.description || '').trim().replace(/\n{3,}/g, '\n\n');
     $('s-desc').hidden = !d.description;

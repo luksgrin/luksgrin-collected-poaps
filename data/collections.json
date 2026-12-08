@@ -1,0 +1,436 @@
+{
+ "owner": {
+  "ens": "luksgrin.eth",
+  "address": "0x64DEfa36Cd321A44ADDDad64414A9060D1D98599"
+ },
+ "built_at": "2026-12-08T10:34:03Z",
+ "source": {
+  "name": "POAP Compass (public GraphQL)",
+  "url": "https://public.compass.poap.tech/v1/graphql"
+ },
+ "collections": [
+  {
+   "id": 2831,
+   "title": "Secureum Bootcamp",
+   "description": "Secureum's mission is scaling security on the Ethereum ecosystem by acting on Ethereum's \"Layer zero\": the community, by providing education on smart contract security and best practices.",
+   "slug": "secureum-bootcamp",
+   "created_by": "0xRajeev",
+   "year": 2021,
+   "role": "collected",
+   "url": "https://poap.in/collections/2831",
+   "logo": null,
+   "drop_ids": [
+    9064,
+    40129,
+    45027,
+    61426,
+    142605,
+    157814,
+    171685,
+    171686,
+    171687
+   ]
+  },
+  {
+   "id": 2832,
+   "title": "luksgrin's web3 friends",
+   "description": "This collection contains all POAPs released by luksgrin during their web3 journey.\nIt was great meeting you! :D\nHow many times have we met? Check it here :)",
+   "slug": "luksgrins-web3-friends",
+   "created_by": "luksgrin",
+   "year": 2022,
+   "role": "offered",
+   "url": "https://poap.in/collections/2832",
+   "logo": "art/collections/2832.webp",
+   "drop_ids": [
+    69306,
+    80038,
+    109691,
+    111333,
+    117643,
+    125998,
+    129364,
+    141589,
+    143053,
+    158760
+   ]
+  },
+  {
+   "id": 21937,
+   "title": "Cantina",
+   "description": null,
+   "slug": "cantina",
+   "created_by": null,
+   "year": null,
+   "role": "collected",
+   "url": "https://poap.in/collections/21937",
+   "logo": null,
+   "drop_ids": [
+    208132,
+    208135
+   ]
+  }
+ ],
+ "drops": {
+  "9064": {
+   "drop_id": 9064,
+   "title": "Launch of Secureum Bootcamp on Smart Contract Security Auditing",
+   "start_date": "2021-10-01T00:00:00+00:00",
+   "end_date": "2021-12-31T00:00:00+00:00",
+   "city": "",
+   "country": "",
+   "is_virtual": 1,
+   "is_private": true,
+   "art": "art/9064.webp"
+  },
+  "40129": {
+   "drop_id": 40129,
+   "title": "Secureum TrustX at Devconnect 2022",
+   "start_date": "2022-04-21T00:00:00+00:00",
+   "end_date": "2022-04-22T00:00:00+00:00",
+   "city": "Amsterdam",
+   "country": "The Netherlands",
+   "is_virtual": 0,
+   "is_private": true,
+   "art": "art/40129.webp"
+  },
+  "45027": {
+   "drop_id": 45027,
+   "title": "Secureum a-MAZE-X at Activate x Wormhole 2022",
+   "start_date": "2022-05-21T00:00:00+00:00",
+   "end_date": "2022-05-21T00:00:00+00:00",
+   "city": "Miami",
+   "country": "United States of America",
+   "is_virtual": 0,
+   "is_private": true,
+   "art": "art/45027.webp"
+  },
+  "61426": {
+   "drop_id": 61426,
+   "title": "Secureum a-MAZE-X at DeFi Security 101",
+   "start_date": "2022-08-26T00:00:00+00:00",
+   "end_date": "2022-08-26T00:00:00+00:00",
+   "city": "Stanford",
+   "country": "United States of America",
+   "is_virtual": 0,
+   "is_private": true,
+   "art": "art/61426.webp"
+  },
+  "69306": {
+   "drop_id": 69306,
+   "title": "I met luksgrin.eth at Devcon 6",
+   "start_date": "2022-10-11T00:00:00+00:00",
+   "end_date": "2022-10-14T00:00:00+00:00",
+   "city": "Bogotá",
+   "country": "Colombia",
+   "is_virtual": 0,
+   "is_private": true,
+   "art": "art/69306.webp"
+  },
+  "80038": {
+   "drop_id": 80038,
+   "title": "You've met luksgrin at ETH Gathering Barcelona 🇪🇸🇪🇸",
+   "start_date": "2022-11-18T00:00:00+00:00",
+   "end_date": "2022-11-20T00:00:00+00:00",
+   "city": "Barcelona",
+   "country": "Spain",
+   "is_virtual": 0,
+   "is_private": true,
+   "art": "art/80038.gif"
+  },
+  "109691": {
+   "drop_id": 109691,
+   "title": "You've met luksgrin at ETHPorto 2023 🇵🇹🇵🇹",
+   "start_date": "2023-03-16T00:00:00+00:00",
+   "end_date": "2023-03-18T00:00:00+00:00",
+   "city": "Oporto",
+   "country": "Portugal",
+   "is_virtual": 0,
+   "is_private": true,
+   "art": "art/109691.webp"
+  },
+  "111333": {
+   "drop_id": 111333,
+   "title": "You've met luksgrin at ZK HACK Lisbon 2023 🇵🇹🇵🇹",
+   "start_date": "2023-03-31T00:00:00+00:00",
+   "end_date": "2023-04-02T00:00:00+00:00",
+   "city": "Lisbon",
+   "country": "Portugal",
+   "is_virtual": 0,
+   "is_private": true,
+   "art": "art/111333.gif"
+  },
+  "117643": {
+   "drop_id": 117643,
+   "title": "You've met luksgrin at Pragma Tokyo and/or ETH Tokyo 🇯🇵🇯🇵",
+   "start_date": "2023-04-13T00:00:00+00:00",
+   "end_date": "2023-04-17T00:00:00+00:00",
+   "city": "Tokyo",
+   "country": "Japan",
+   "is_virtual": 0,
+   "is_private": true,
+   "art": "art/117643.webp"
+  },
+  "125998": {
+   "drop_id": 125998,
+   "title": "You've met luksgrin at ETH Lisbon 🇵🇹🇵🇹",
+   "start_date": "2023-05-12T00:00:00+00:00",
+   "end_date": "2023-05-14T00:00:00+00:00",
+   "city": "Lisbon",
+   "country": "Portugal",
+   "is_virtual": 0,
+   "is_private": true,
+   "art": "art/125998.gif"
+  },
+  "129364": {
+   "drop_id": 129364,
+   "title": "I met luksgrin.eth at ETHPrague 2023",
+   "start_date": "2023-06-09T00:00:00+00:00",
+   "end_date": "2023-06-11T00:00:00+00:00",
+   "city": "Prague",
+   "country": "Czech Republic",
+   "is_virtual": 0,
+   "is_private": true,
+   "art": "art/129364.webp"
+  },
+  "141589": {
+   "drop_id": 141589,
+   "title": "You've met luksgrin at ETH Barcelona 🇪🇸🇪🇸",
+   "start_date": "2023-07-05T00:00:00+00:00",
+   "end_date": "2023-07-09T00:00:00+00:00",
+   "city": "Barcelona",
+   "country": "Spain",
+   "is_virtual": 0,
+   "is_private": true,
+   "art": "art/141589.webp"
+  },
+  "142605": {
+   "drop_id": 142605,
+   "title": "Secureum a-MAZE-X at DeFi Security 101 Paris",
+   "start_date": "2023-07-13T22:00:00+00:00",
+   "end_date": "2023-07-16T21:59:59.999+00:00",
+   "city": "Paris",
+   "country": "France",
+   "is_virtual": 0,
+   "is_private": true,
+   "art": "art/142605.webp"
+  },
+  "143053": {
+   "drop_id": 143053,
+   "title": "You've met luksgrin at DeFi Security Summit and DeFi Security 101 🇫🇷🇫🇷",
+   "start_date": "2023-07-13T00:00:00+00:00",
+   "end_date": "2023-07-16T00:00:00+00:00",
+   "city": "Paris",
+   "country": "France",
+   "is_virtual": 0,
+   "is_private": true,
+   "art": "art/143053.webp"
+  },
+  "157814": {
+   "drop_id": 157814,
+   "title": "Secureum TrustX at Devconnect 2023",
+   "start_date": "2023-11-12T21:00:00+00:00",
+   "end_date": "2023-11-14T20:59:59.999+00:00",
+   "city": "Istanbul",
+   "country": "Turkey",
+   "is_virtual": 0,
+   "is_private": true,
+   "art": "art/157814.webp"
+  },
+  "158760": {
+   "drop_id": 158760,
+   "title": "You've met luksgrin at Devconnect 2023 🇹🇷🇹🇷",
+   "start_date": "2023-11-12T21:00:00+00:00",
+   "end_date": "2023-11-19T20:59:59.999+00:00",
+   "city": "Istanbul",
+   "country": "Turkey",
+   "is_virtual": 0,
+   "is_private": true,
+   "art": "art/158760.webp"
+  },
+  "171685": {
+   "drop_id": 171685,
+   "title": "Secureum Vyper CTF Participant",
+   "start_date": "2024-02-01T00:00:00+00:00",
+   "end_date": "2024-02-29T00:00:00+00:00",
+   "city": null,
+   "country": null,
+   "is_virtual": 1,
+   "is_private": true,
+   "art": "art/171685.webp"
+  },
+  "171686": {
+   "drop_id": 171686,
+   "title": "Secureum Vyper CTF Write-up Master",
+   "start_date": "2024-02-01T00:00:00+00:00",
+   "end_date": "2024-02-29T00:00:00+00:00",
+   "city": null,
+   "country": null,
+   "is_virtual": 1,
+   "is_private": true,
+   "art": "art/171686.webp"
+  },
+  "171687": {
+   "drop_id": 171687,
+   "title": "Secureum Vyper CTF Master",
+   "start_date": "2024-02-01T00:00:00+00:00",
+   "end_date": "2024-02-29T00:00:00+00:00",
+   "city": null,
+   "country": null,
+   "is_virtual": 1,
+   "is_private": true,
+   "art": "art/171687.webp"
+  },
+  "208132": {
+   "drop_id": 208132,
+   "title": "Cantina Delhigtful",
+   "start_date": "2025-09-24T18:30:00+00:00",
+   "end_date": "2025-09-25T18:29:59.999+00:00",
+   "city": "New Delhi",
+   "country": "India",
+   "is_virtual": 0,
+   "is_private": true,
+   "art": "art/208132.webp"
+  },
+  "208135": {
+   "drop_id": 208135,
+   "title": "You've met luksgrin at the Cantina Hacker Hangout in New Delhi, India 🇮🇳!",
+   "start_date": "2025-09-24T18:30:00+00:00",
+   "end_date": "2025-09-30T18:29:59.999+00:00",
+   "city": "New Delhi",
+   "country": "India",
+   "is_virtual": 0,
+   "is_private": true,
+   "art": "art/208135.webp"
+  }
+ },
+ "offered": {
+  "drops": [
+   {
+    "drop_id": 69306,
+    "minted": 59,
+    "minted_by_others": 58,
+    "collectors": 58,
+    "first_minted_at": "2022-10-11T12:55:00Z",
+    "last_minted_at": "2023-03-13T03:30:10Z",
+    "monthly": {
+     "2022-10": 57,
+     "2023-03": 1
+    }
+   },
+   {
+    "drop_id": 80038,
+    "minted": 12,
+    "minted_by_others": 11,
+    "collectors": 11,
+    "first_minted_at": "2022-11-19T06:44:55Z",
+    "last_minted_at": "2023-10-19T13:24:50Z",
+    "monthly": {
+     "2022-11": 10,
+     "2023-10": 1
+    }
+   },
+   {
+    "drop_id": 109691,
+    "minted": 9,
+    "minted_by_others": 8,
+    "collectors": 8,
+    "first_minted_at": "2023-03-14T21:51:15Z",
+    "last_minted_at": "2023-03-17T19:28:40Z",
+    "monthly": {
+     "2023-03": 8
+    }
+   },
+   {
+    "drop_id": 111333,
+    "minted": 6,
+    "minted_by_others": 5,
+    "collectors": 5,
+    "first_minted_at": "2023-03-30T13:46:15Z",
+    "last_minted_at": "2023-04-02T13:55:10Z",
+    "monthly": {
+     "2023-03": 3,
+     "2023-04": 2
+    }
+   },
+   {
+    "drop_id": 117643,
+    "minted": 19,
+    "minted_by_others": 18,
+    "collectors": 18,
+    "first_minted_at": "2023-04-11T08:40:55Z",
+    "last_minted_at": "2023-06-04T02:32:35Z",
+    "monthly": {
+     "2023-04": 17,
+     "2023-06": 1
+    }
+   },
+   {
+    "drop_id": 125998,
+    "minted": 13,
+    "minted_by_others": 12,
+    "collectors": 12,
+    "first_minted_at": "2023-05-11T23:04:35Z",
+    "last_minted_at": "2023-06-15T10:13:00Z",
+    "monthly": {
+     "2023-05": 11,
+     "2023-06": 1
+    }
+   },
+   {
+    "drop_id": 129364,
+    "minted": 0,
+    "minted_by_others": 0,
+    "collectors": 0,
+    "first_minted_at": null,
+    "last_minted_at": null,
+    "monthly": {}
+   },
+   {
+    "drop_id": 141589,
+    "minted": 8,
+    "minted_by_others": 7,
+    "collectors": 7,
+    "first_minted_at": "2023-07-05T10:40:55Z",
+    "last_minted_at": "2023-07-09T14:52:15Z",
+    "monthly": {
+     "2023-07": 7
+    }
+   },
+   {
+    "drop_id": 143053,
+    "minted": 13,
+    "minted_by_others": 12,
+    "collectors": 12,
+    "first_minted_at": "2023-07-14T09:43:05Z",
+    "last_minted_at": "2023-07-15T21:50:15Z",
+    "monthly": {
+     "2023-07": 12
+    }
+   },
+   {
+    "drop_id": 158760,
+    "minted": 21,
+    "minted_by_others": 20,
+    "collectors": 20,
+    "first_minted_at": "2023-11-13T05:12:30Z",
+    "last_minted_at": "2023-11-18T14:04:45Z",
+    "monthly": {
+     "2023-11": 20
+    }
+   }
+  ],
+  "summary": {
+   "drops": 10,
+   "total_minted_by_others": 151,
+   "distinct_collectors": 119,
+   "most_drops_met_by_one_person": 8,
+   "met_histogram": {
+    "1": 102,
+    "2": 9,
+    "3": 6,
+    "5": 1,
+    "8": 1
+   }
+  }
+ }
+}
