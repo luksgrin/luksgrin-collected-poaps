@@ -3,7 +3,7 @@
   "ens": "luksgrin.eth",
   "address": "0x64DEfa36Cd321A44ADDDad64414A9060D1D98599"
  },
- "built_at": "2026-12-08T10:34:03Z",
+ "built_at": "2026-12-08T10:43:56Z",
  "source": {
   "name": "POAP Compass (public GraphQL)",
   "url": "https://public.compass.poap.tech/v1/graphql"
@@ -432,5 +432,39 @@
     "8": 1
    }
   }
- }
+ },
+ "designed": [
+  {
+   "drop_id": 80038,
+   "event": "ETHGathering 2022"
+  },
+  {
+   "drop_id": 109691,
+   "event": "ETHPorto 2023"
+  },
+  {
+   "drop_id": 111333,
+   "event": "ZKHack Lisbon 2023"
+  },
+  {
+   "drop_id": 117643,
+   "event": "ETH Tokyo 2023"
+  },
+  {
+   "drop_id": 125998,
+   "event": "ETHLisbon 2023"
+  },
+  {
+   "drop_id": 141589,
+   "event": "ETHBarcelona 2023"
+  },
+  {
+   "drop_id": 143053,
+   "event": "DeFi Security Summit 2023"
+  },
+  {
+   "drop_id": 158760,
+   "event": "DevConnect 2023"
+  }
+ ]
 }

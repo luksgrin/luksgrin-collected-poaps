@@ -248,3 +248,4 @@ dialog::backdrop { background: rgba(5, 0, 16, .78); backdrop-filter: blur(3px); 
 
 .section-title { grid-column: 1 / -1; margin: 14px 0 0; text-align: center; font: 34px/1.1 var(--goth); color: #fff; text-shadow: 0 0 8px var(--accent), 0 0 16px var(--accent-2); }
 .ranklist li > span:nth-child(2) { line-height: 1.2; }
+.tag--designed { background: #332200; border-color: #ffff66; color: #ffff66; }

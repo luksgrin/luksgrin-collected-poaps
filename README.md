@@ -13,7 +13,7 @@ It is a plain static site (HTML + CSS + vanilla JS, no framework and no build st
 - Detail sheet for every POAP: artwork, description, event dates, location, network, token and drop IDs, mint time, mint number, supply and holders (where the data exists) and links.
 - Deep links: `#poap-<token id>` opens a specific badge. Swipe or use ← → inside the sheet to move between badges.
 - A late-2000s MySpace / emo look to match [luksgrin.xyz](https://luksgrin.xyz) (dark neon, glitter title, pixel fonts), keyboard accessible, works without any third-party requests (the two fonts are self-hosted in `fonts/`).
-- A collections strip and filter for the POAP collections I curate ([web3 friends](https://poap.in/collections/2832), [Secureum Bootcamp](https://poap.in/collections/2831), [Cantina](https://poap.in/collections/21937)); each POAP's sheet shows which collection it belongs to.
+- A collections strip and filter for the POAP collections I curate ([web3 friends](https://poap.in/collections/2832), [Secureum Bootcamp](https://poap.in/collections/2831), [Cantina](https://poap.in/collections/21937)); each POAP's sheet shows which collection it belongs to. The 8 badges I animated myself ([luksgrin-made-poaps](https://github.com/luksgrin/luksgrin-made-poaps)) carry a "Designed by me" tag.
 - A [stats page](https://luksgrin.xyz/luksgrin-collected-poaps/stats/): minted-per-month timeline, countries, "I met X at Y" ranking, early-minter score, rarest and biggest drops, networks, virtual/private split, year-in-review cards and a mint calendar, plus a section on the drops I released (mints per drop, how many different people collected them, how many times people met me). All of it is computed in the browser from `data/poaps.json`.
 
 ## Data and its limits

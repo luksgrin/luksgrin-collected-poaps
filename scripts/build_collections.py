@@ -24,6 +24,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 COMPASS = "https://public.compass.poap.tech/v1/graphql"
 OWNER = bd.ADDRESS.lower()
 COLLECTIONS = {2832: "offered", 2831: "collected", 21937: "collected"}
+# Animated badges luksgrin designed (repo luksgrin-made-poaps) -> the drop that uses the same artwork.
+# Matched by comparing every frame of each GIF with the drop's artwork (RMS <= 2.3 on 48x48; other drops >= 42).
+DESIGNED = {80038: "ETHGathering 2022", 125998: "ETHLisbon 2023", 111333: "ZKHack Lisbon 2023", 141589: "ETHBarcelona 2023",
+            109691: "ETHPorto 2023", 143053: "DeFi Security Summit 2023", 117643: "ETH Tokyo 2023", 158760: "DevConnect 2023"}
 ASSET_HOSTS = ("https://collections-assets.poap.xyz/", "https://assets.poap.xyz/", "https://media.poap.in/")
 
 
@@ -124,7 +128,8 @@ def main():
 
     data = {"owner": {"ens": "luksgrin.eth", "address": bd.ADDRESS}, "built_at": bd.iso(int(time.time())),
             "source": {"name": "POAP Compass (public GraphQL)", "url": COMPASS},
-            "collections": out_cols, "drops": out_drops, "offered": offered}
+            "collections": out_cols, "drops": out_drops, "offered": offered,
+            "designed": [{"drop_id": k, "event": v} for k, v in sorted(DESIGNED.items())]}
     with open(os.path.join(ROOT, "data", "collections.json"), "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=1)
         f.write("\n")

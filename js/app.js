@@ -14,7 +14,7 @@
 
   const $ = (id) => document.getElementById(id);
   const state = { q: '', year: 'all', chain: 'all', col: 'all', sort: 'minted-desc', view: 'grid' };
-  let COLS = [];
+  let COLS = [], DESIGNED = new Set();
   let DATA = null, ALL = [], LIST = [], shown = PAGE, lastGroup = null, openIndex = -1;
 
   // ---------- helpers ----------
@@ -81,7 +81,9 @@
     try {
       const r = await fetch('data/collections.json', { cache: 'no-cache' });
       if (r.ok) {
-        COLS = (await r.json()).collections || [];
+        const cj = await r.json();
+        COLS = cj.collections || [];
+        DESIGNED = new Set((cj.designed || []).map((x) => x.drop_id));
         const by = new Map();
         for (const c of COLS) for (const id of c.drop_ids) { if (!by.has(id)) by.set(id, []); by.get(id).push(c); }
         for (const p of ALL) p._cols = by.get(p.drop_id) || [];
@@ -305,6 +307,7 @@
     if (p.is_private) tags.push(h('span', { class: 'tag tag--private', text: 'Private drop' }));
     if (d.is_virtual === 1) tags.push(h('span', { class: 'tag', text: 'Virtual' }));
     tags.push(h('span', { class: 'tag', text: netName(p.network) }));
+    if (DESIGNED.has(p.drop_id)) tags.push(h('span', { class: 'tag tag--designed', text: 'Designed by me' }));
     for (const c of p._cols || []) tags.push(h('span', { class: 'tag tag--col', text: c.title }));
     $('s-tags').replaceChildren(...tags);
     $('s-desc').textContent = (d.description || '').trim().replace(/\n{3,}/g, '\n\n');

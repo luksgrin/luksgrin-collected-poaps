@@ -232,6 +232,18 @@
           h('span', { class: 'v', text: `${num(d.minted_by_others)} minted` }));
       }))),
     ];
+    const designed = (C.designed || []).map((x) => ({ ...x, d: drops.find((d) => d.drop_id === x.drop_id) })).filter((x) => x.d);
+    if (designed.length) {
+      out.push(module('» designed by me (animated badges)', true,
+        h('ol', { class: 'ranklist' }, ...designed.sort((a, b) => b.d.minted_by_others - a.d.minted_by_others).map((x) => {
+          const m = x.d.meta;
+          return h('li', {}, m.art && ART_RE.test(m.art) ? h('img', { src: '../' + m.art, alt: '', loading: 'lazy', decoding: 'async', width: 44, height: 44 }) : h('span'),
+            h('span', {}, h('a', { href: `https://poap.in/drop/${encodeURIComponent(x.drop_id)}`, rel: 'noopener noreferrer', target: '_blank', text: x.event }),
+              h('br'), h('span', { class: 'note', text: `${num(x.d.collectors)} ${x.d.collectors === 1 ? 'person' : 'people'}` })),
+            h('span', { class: 'v', text: `${num(x.d.minted_by_others)} minted` }));
+        })),
+        h('p', { class: 'note', text: `${designed.length} of my ${sum.drops} drops use artwork I animated myself (source files in luksgrin-made-poaps): ${num(designed.reduce((a, x) => a + x.d.minted_by_others, 0))} mints.` })));
+    }
     if (monthly.size) out.push(timelineFrom(monthly, '» my drops minted per month', sum.total_minted_by_others, 'mints', 'mints on my drops'));
     return out;
   }
